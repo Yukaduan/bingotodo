@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1"
+    />
+    <title>待办事项清单</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                DEFAULT: "#0f766e",
+                soft: "#ccfbf1",
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body
+    class="min-h-screen bg-gradient-to-br from-slate-50 via-slate-100 to-slate-200 text-slate-900 antialiased dark:from-slate-950 dark:via-slate-900 dark:to-slate-900 dark:text-slate-50"
+  >
+    <div class="app-shell max-w-3xl mx-auto flex flex-col gap-4 px-4 py-8">
+      <header class="app-header flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="app-title">
+          <span class="app-title-main text-3xl font-semibold tracking-tight">
+            待办事项
+          </span>
+          <span class="app-title-sub mt-1 block text-sm text-slate-500 dark:text-slate-400">
+            轻松管理你的每一天
+          </span>
+        </div>
+        <div class="app-meta flex items-center gap-3">
+          <span
+            id="task-counter"
+            class="pill pill-muted inline-flex items-center rounded-full border border-slate-200/70 bg-white/70 px-3 py-1 text-xs text-slate-500 shadow-sm backdrop-blur-sm dark:border-slate-700/60 dark:bg-slate-800/70 dark:text-slate-300"
+          >
+            0 个任务
+          </span>
+          <button
+            id="theme-toggle"
+            type="button"
+            class="inline-flex h-8 items-center gap-1.5 rounded-full border border-slate-200/70 bg-white/80 px-3 text-xs font-medium text-slate-600 shadow-sm backdrop-blur-sm transition hover:border-slate-300 hover:bg-white dark:border-slate-700/70 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:border-slate-500"
+          >
+            <span id="theme-toggle-icon">🌙</span>
+            <span id="theme-toggle-label">深色模式</span>
+          </button>
+        </div>
+      </header>
+
+      <section
+        class="grid gap-3 rounded-2xl bg-white/70 p-4 shadow-lg shadow-slate-900/5 backdrop-blur-xl dark:bg-slate-900/60"
+      >
+        <div class="grid gap-3 sm:grid-cols-3">
+          <div
+            class="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2 text-xs text-slate-500 shadow-sm dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300"
+          >
+            <div class="mb-1 flex items-center justify-between">
+              <span>总任务数</span>
+            </div>
+            <div
+              id="stat-total"
+              class="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50"
+            >
+              0
+            </div>
+          </div>
+          <div
+            class="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2 text-xs text-slate-500 shadow-sm dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300"
+          >
+            <div class="mb-1 flex items-center justify-between">
+              <span>已完成百分比</span>
+            </div>
+            <div
+              id="stat-completed-percent"
+              class="text-2xl font-semibold tracking-tight text-emerald-600 dark:text-emerald-400"
+            >
+              0%
+            </div>
+          </div>
+          <div
+            class="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2 text-xs text-slate-500 shadow-sm dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300"
+          >
+            <div class="mb-1 flex items-center justify-between">
+              <span>今日剩余待办</span>
+            </div>
+            <div
+              id="stat-remaining"
+              class="text-2xl font-semibold tracking-tight text-amber-600 dark:text-amber-400"
+            >
+              0
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <main class="app-main flex flex-col gap-3">
+        <section
+          class="card input-card rounded-2xl bg-white/80 p-4 shadow-lg shadow-slate-900/5 backdrop-blur-xl dark:bg-slate-900/70"
+        >
+          <form id="todo-form" autocomplete="off">
+            <div class="field-group flex flex-col gap-2 sm:flex-row">
+              <input
+                id="todo-input"
+                type="text"
+                class="text-input flex-1 rounded-xl border border-slate-200/80 bg-white/80 px-3 py-2 text-sm outline-none ring-0 transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 dark:border-slate-700/70 dark:bg-slate-900/60 dark:text-slate-100 dark:focus:border-emerald-400 dark:focus:ring-emerald-900/40"
+                placeholder="写下你要做的事情，然后按下 Enter ⏎"
+                aria-label="新任务"
+              />
+              <div class="flex items-center gap-1 sm:w-40">
+                <select
+                  id="todo-tag"
+                  class="w-full rounded-xl border border-slate-200/80 bg-white/80 px-3 py-2 text-xs text-slate-600 outline-none ring-0 transition focus:border-emerald-500 focus:bg-white focus:ring-2 focus:ring-emerald-100 dark:border-slate-700/70 dark:bg-slate-900/60 dark:text-slate-200 dark:focus:border-emerald-400 dark:focus:ring-emerald-900/40"
+                  aria-label="任务分类"
+                ></select>
+                <button
+                  id="manage-tags"
+                  type="button"
+                  class="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/80 bg-white/80 text-xs text-slate-500 shadow-sm transition hover:bg-slate-100 dark:border-slate-700/70 dark:bg-slate-900/70 dark:text-slate-300 dark:hover:bg-slate-800"
+                  title="管理分类"
+                >
+                  ⚙️
+                </button>
+              </div>
+              <button
+                id="voice-toggle"
+                type="button"
+                class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 bg-white/80 text-base text-rose-500 shadow-sm transition hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 dark:border-slate-700/70 dark:bg-slate-900/60 dark:text-rose-300 dark:hover:bg-rose-950/40 dark:focus-visible:ring-offset-slate-900"
+                title="语音添加待办（需要浏览器支持）"
+              >
+                🎤
+              </button>
+              <button
+                type="submit"
+                class="primary-button inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-emerald-500/40 transition hover:bg-emerald-500 hover:shadow-md hover:shadow-emerald-500/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 dark:bg-emerald-500 dark:hover:bg-emerald-400 dark:focus-visible:ring-offset-slate-900"
+              >
+                添加
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section
+          class="card list-card overflow-hidden rounded-2xl bg-white/80 shadow-lg shadow-slate-900/5 backdrop-blur-xl dark:bg-slate-900/70"
+        >
+          <header
+            class="list-header flex items-center justify-between border-b border-slate-100 px-4 py-2 text-xs text-slate-500 dark:border-slate-800 dark:text-slate-300"
+          >
+            <div
+              class="tabs inline-flex items-center rounded-full border border-slate-100 bg-slate-50/80 p-0.5 text-xs dark:border-slate-800 dark:bg-slate-900/80"
+              role="tablist"
+              aria-label="任务筛选"
+            >
+              <button
+                class="tab active rounded-full px-3 py-1 text-[11px] font-medium text-slate-700 shadow-sm shadow-slate-900/5 transition dark:text-slate-100"
+                data-filter="all"
+                type="button"
+                role="tab"
+              >
+                全部
+              </button>
+              <button
+                class="tab rounded-full px-3 py-1 text-[11px] font-medium text-slate-500 transition hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-100"
+                data-filter="active"
+                type="button"
+                role="tab"
+              >
+                未完成
+              </button>
+              <button
+                class="tab rounded-full px-3 py-1 text-[11px] font-medium text-slate-500 transition hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-100"
+                data-filter="completed"
+                type="button"
+                role="tab"
+              >
+                已完成
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                id="clear-completed"
+                class="text-button rounded-full px-2 py-1 text-[11px] font-medium text-emerald-600 transition hover:bg-emerald-50 disabled:opacity-40 dark:text-emerald-400 dark:hover:bg-emerald-950/60"
+                type="button"
+              >
+              清除已完成
+              </button>
+              <button
+                id="export-data"
+                type="button"
+                class="rounded-full px-2 py-1 text-[11px] font-medium text-slate-500 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/80"
+              >
+                导出
+              </button>
+              <button
+                id="export-txt"
+                type="button"
+                class="rounded-full px-2 py-1 text-[11px] font-medium text-slate-500 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/80"
+              >
+                导出TXT
+              </button>
+              <label
+                for="import-data"
+                class="cursor-pointer rounded-full px-2 py-1 text-[11px] font-medium text-slate-500 transition hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800/80"
+              >
+                导入
+              </label>
+              <input
+                id="import-data"
+                type="file"
+                accept="application/json"
+                class="hidden"
+              />
+            </div>
+          </header>
+
+          <div class="progress-row flex items-center gap-3 px-4 py-2 text-xs">
+            <div class="progress-label text-slate-500 dark:text-slate-400">
+              整体进度
+            </div>
+            <div
+              class="progress-track h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+              aria-hidden="true"
+            >
+              <div
+                id="progress-bar"
+                class="progress-bar h-full w-0 rounded-full bg-emerald-500 transition-[width]"
+              ></div>
+            </div>
+            <div
+              id="progress-percent"
+              class="progress-percent w-10 text-right text-[11px] text-slate-500 dark:text-slate-400"
+            >
+              0%
+            </div>
+          </div>
+
+          <ul
+            id="todo-list"
+            class="todo-list divide-y divide-slate-100 px-1 py-1 text-sm dark:divide-slate-800"
+            aria-live="polite"
+          ></ul>
+
+          <div
+            class="empty-state flex flex-col items-center justify-center gap-1 border-t border-dashed border-slate-100 px-4 py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400"
+            id="empty-state"
+          >
+            <div class="empty-icon text-2xl">😌</div>
+            <div class="empty-text-main text-sm font-medium">
+              今天没有待办，休息一下吧！
+            </div>
+            <div class="empty-text-sub text-xs">
+              想到什么再回来添加也不迟。
+            </div>
+          </div>
+        </section>
+
+        <!-- Bingo 模式 -->
+        <section
+          class="mt-2 rounded-2xl bg-gradient-to-br from-violet-50 via-violet-100 to-amber-50 p-4 shadow-inner shadow-violet-200/80 dark:from-violet-950 dark:via-violet-900 dark:to-amber-950/30 dark:shadow-none"
+        >
+          <header
+            class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div class="flex items-center gap-2">
+              <span class="text-lg font-semibold text-violet-700 dark:text-violet-200">
+                🎯 Bingo 模式
+              </span>
+              <span
+                class="inline-flex items-center rounded-full bg-violet-700/10 px-2 py-0.5 text-[11px] font-medium text-violet-700 dark:bg-violet-400/10 dark:text-violet-200"
+              >
+                3x3 小目标
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <button
+                id="bingo-add-card"
+                type="button"
+                class="inline-flex items-center gap-1 rounded-full bg-violet-600 px-3 py-1 text-xs font-medium text-white shadow-sm shadow-violet-500/40 transition hover:bg-violet-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 focus-visible:ring-offset-violet-50 dark:bg-violet-500 dark:hover:bg-violet-400 dark:focus-visible:ring-offset-violet-950"
+              >
+                ➕ 新建卡片
+              </button>
+              <button
+                id="bingo-shuffle"
+                type="button"
+                class="inline-flex items-center gap-1 rounded-full border border-violet-300/70 bg-violet-50/70 px-3 py-1 text-xs font-medium text-violet-700 shadow-sm transition hover:bg-violet-100 dark:border-violet-700/70 dark:bg-violet-900/60 dark:text-violet-100 dark:hover:bg-violet-800"
+              >
+                🔀 随机打乱
+              </button>
+              <button
+                id="bingo-clear"
+                type="button"
+                class="inline-flex items-center gap-1 rounded-full border border-amber-300/70 bg-amber-50/70 px-3 py-1 text-xs font-medium text-amber-700 shadow-sm transition hover:bg-amber-100 dark:border-amber-700/70 dark:bg-amber-900/60 dark:text-amber-100 dark:hover:bg-amber-800"
+              >
+                ♻️ 清空当前
+              </button>
+              <span class="hidden text-[11px] text-violet-700/80 sm:inline dark:text-violet-200/80">
+                提示：点击空格子编辑，再次点击 ✅ 勾选完成。
+              </span>
+            </div>
+          </header>
+
+          <div class="mb-3 flex flex-wrap items-center gap-2 text-xs">
+            <div class="flex items-center gap-1 text-[11px] text-violet-800 dark:text-violet-200">
+              <span>📋 我的卡片：</span>
+            </div>
+            <div id="bingo-card-list" class="flex flex-wrap gap-1"></div>
+          </div>
+
+          <div
+            class="grid grid-cols-3 gap-2 rounded-2xl bg-violet-900/5 p-2 shadow-sm shadow-violet-200/70 dark:bg-violet-950/60 dark:shadow-none"
+            id="bingo-grid"
+          >
+            <!-- 9 cells will be rendered by JS -->
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer mt-4 text-xs text-slate-500 dark:text-slate-500">
+        <span class="footer-text opacity-80">
+          数据保存在本地，不会上传到服务器。
+        </span>
+      </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+    <script src="./app.js"></script>
+
+    <!-- Bingo BINGO 特效 -->
+    <div
+      id="bingo-toast"
+      class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center opacity-0 transition-opacity duration-300"
+    >
+      <div
+        class="scale-75 rounded-3xl bg-white/90 px-6 py-4 text-center text-2xl font-extrabold text-violet-700 shadow-2xl shadow-violet-500/40 ring-4 ring-amber-300/70 backdrop-blur-2xl dark:bg-violet-950/95 dark:text-amber-200 dark:ring-amber-500/80"
+        id="bingo-toast-inner"
+      >
+        <div class="mb-1 text-4xl">✨ BINGO! ✨</div>
+        <div class="text-sm text-violet-500 dark:text-violet-200">
+          任意一行 / 一列 / 对角线已全部完成 🎉
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
+
